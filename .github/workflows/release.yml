@@ -1,0 +1,29 @@
+name: Release
+
+# Tags v1.2.3 move the major tag (v1) along, so workflows using
+# centoculus/deploy-action@v1 get fixes. Listing in the GitHub Marketplace
+# is a checkbox on the first release.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+      - name: Move the major tag
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          git tag -f "$major"
+          git push -f origin "$major"
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true

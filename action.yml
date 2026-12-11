@@ -1,0 +1,67 @@
+name: Centoculus deploy marker
+description: Report a deploy to Centoculus, so incidents that begin shortly after show which version went live.
+author: Centoculus
+branding:
+  icon: eye
+  color: blue
+
+inputs:
+  token:
+    description: Centoculus API token with the scope deployments:write (store it as a secret).
+    required: true
+  version:
+    description: Version that went live. Default the tag name on tag pushes, otherwise the short commit SHA.
+    required: false
+  service:
+    description: Name of the deployed service or application.
+    required: false
+  environment:
+    description: Environment, e.g. production or staging.
+    required: false
+  commit:
+    description: Commit hash. Default the commit of the workflow run.
+    required: false
+  url:
+    description: Link shown with the marker. Default the link of this workflow run.
+    required: false
+  description:
+    description: Free text shown with the marker.
+    required: false
+  monitor-id:
+    description: Monitor (UUID) the deploy belongs to. Without monitor and server it concerns the whole account.
+    required: false
+  server-id:
+    description: Server (UUID) the deploy belongs to.
+    required: false
+  base-url:
+    description: API address including /api/v1, for white-label and own domains.
+    required: false
+    default: https://app.centoculus.com/api/v1
+  fail-on-error:
+    description: Fail the step when the deploy cannot be reported ("false" only warns).
+    required: false
+    default: 'true'
+
+outputs:
+  deployment-id:
+    description: UUID of the reported deploy marker.
+    value: ${{ steps.report.outputs.deployment-id }}
+
+runs:
+  using: composite
+  steps:
+    - id: report
+      shell: bash
+      run: node "${{ github.action_path }}/report.mjs"
+      env:
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_SERVICE: ${{ inputs.service }}
+        INPUT_ENVIRONMENT: ${{ inputs.environment }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_MONITOR_ID: ${{ inputs.monitor-id }}
+        INPUT_SERVER_ID: ${{ inputs.server-id }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}

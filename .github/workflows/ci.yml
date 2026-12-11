@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  # The action itself against a stand-in API on the runner (no real token needed).
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand-in API
+        run: |
+          node -e "require('http').createServer((q,s)=>{s.writeHead(201,{'content-type':'application/json'});s.end(JSON.stringify({data:{id:'d-1',version:'test'}}))}).listen(8787)" &
+          sleep 1
+      - id: deploy
+        uses: ./
+        with:
+          token: dummy
+          version: test
+          service: deploy-action
+          base-url: http://127.0.0.1:8787/api/v1
+      - run: test "${{ steps.deploy.outputs.deployment-id }}" = "d-1"
