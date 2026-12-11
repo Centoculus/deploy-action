@@ -4,6 +4,7 @@
  * runs on every GitHub-hosted runner. Inputs arrive as INPUT_* variables (action.yml).
  */
 import { appendFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 /** The request body from the inputs and the workflow context. */
 export function deployment(env) {
@@ -91,6 +92,6 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }
