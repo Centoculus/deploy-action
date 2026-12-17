@@ -6,7 +6,7 @@ caused the outage. The monitor and server pages list the latest deploys below th
 
 ## Usage
 
-1. In Centoculus, create an API token under **Settings → API tokens** with the scope
+1. In Centoculus, create an API token under **My account → API tokens** with the scope
    **Deployments: write**.
 2. Store it in your repository as the secret `CENTOCULUS_TOKEN`.
 3. Add a step after your deploy:
